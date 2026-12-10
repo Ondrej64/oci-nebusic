@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nový podnět – Oči Nebušic</title>
+  <meta name="description" content="Všimli jste si v Nebušicích něčeho, co by šlo opravit, uklidit nebo zlepšit? Pošlete podnět za dvě minuty, bez registrace.">
+  <meta property="og:title" content="Oči Nebušic – nápady a podněty občanů">
+  <meta property="og:description" content="Všimli jste si v Nebušicích něčeho, co by šlo opravit, uklidit nebo zlepšit? Pošlete podnět za dvě minuty, bez registrace.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/vendor/leaflet.css">
+</head>
+<body>
+  <a class="skip" href="#obsah">Přeskočit na obsah</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><span>Oči Nebušic</span></a>
+      <nav class="site-nav" aria-label="Hlavní menu">
+      <a href="podnet.html" aria-current="page">Poslat podnět</a>
+      <a href="jak-to-funguje.html">Jak to funguje</a>
+      </nav>
+    </div>
+  </header>
+  <main id="obsah">
+    <div class="wrap">
+      <div id="demo" class="demo" hidden>Ukázkový režim: formulář zatím není napojený na tabulku, odeslané údaje se nikam neukládají.</div>
+
+      <div id="form-view">
+        <h1 style="color:var(--blue)">Nový podnět</h1>
+        <p class="hint">Povinná pole mají hvězdičku (<span class="req">*</span>), vše ostatní je nepovinné.</p>
+
+        <form id="podnet" class="form" novalidate>
+          <div class="field">
+            <label for="kategorie">Čeho se podnět týká? <span class="req">*</span></label>
+            <p class="hint" id="kategorie-hint">Vyberte nejbližší možnost.</p>
+            <select id="kategorie" name="kategorie" aria-describedby="kategorie-hint kategorie-err">
+              <option value="">– vyberte –</option>
+            <option>Oprava</option>
+            <option>Úklid a nepořádek</option>
+            <option>Zeleň</option>
+            <option>Doprava a chodníky</option>
+            <option>Osvětlení</option>
+            <option>Hřiště a sport</option>
+            <option>Nápad na zlepšení</option>
+            <option>Jiné</option>
+            </select>
+            <p class="error" id="kategorie-err"></p>
+          </div>
+
+          <div class="field">
+            <label for="nazev">Stručně, o co jde <span class="req">*</span></label>
+            <p class="hint" id="nazev-hint">Např. „Rozbitá lavička u kostela“</p>
+            <input type="text" id="nazev" name="nazev" maxlength="80" aria-describedby="nazev-hint nazev-err">
+            <p class="error" id="nazev-err"></p>
+          </div>
+
+          <div class="field">
+            <label for="popis">Popis <span class="req">*</span></label>
+            <p class="hint" id="popis-hint">Co jste viděli, kde přesně a proč je to důležité.</p>
+            <textarea id="popis" name="popis" maxlength="3000" aria-describedby="popis-hint popis-err"></textarea>
+            <p class="error" id="popis-err"></p>
+          </div>
+
+          <fieldset class="field" aria-describedby="misto-hint misto-err">
+            <legend>Kde to je? <span class="req">*</span></legend>
+            <p class="hint" id="misto-hint">Klikněte do mapy, napište adresu, nebo použijte svou polohu.</p>
+            <div id="map" role="application" aria-label="Mapa Nebušic – kliknutím označíte místo"></div>
+            <div class="map-tools">
+              <button type="button" class="btn btn-ghost" id="geo">Použít moji polohu</button>
+              <span class="map-status" id="map-status" aria-live="polite">Místo zatím není označené.</span>
+            </div>
+            <label for="adresa" style="font-weight:600">Adresa nebo popis místa</label>
+            <input type="text" id="adresa" name="adresa" maxlength="200" aria-describedby="misto-err">
+            <p class="error" id="misto-err"></p>
+          </fieldset>
+
+          <div class="field">
+            <label for="fotky">Fotky (až 3)</label>
+            <p class="hint" id="fotky-hint">Pomohou nám pochopit, o co jde. Údaje o poloze z fotek automaticky mažeme.</p>
+            <input type="file" id="fotky" accept="image/*" multiple aria-describedby="fotky-hint fotky-err">
+            <ul class="photos" id="photo-list"></ul>
+            <p class="error" id="fotky-err"></p>
+          </div>
+
+          <fieldset class="field">
+            <legend>Jak moc to spěchá?</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="nalehavost" value="Běžné" checked> Běžné</label>
+              <label class="choice"><input type="radio" name="nalehavost" value="Spěchá"> Spěchá</label>
+              <label class="choice"><input type="radio" name="nalehavost" value="Nebezpečné"> Nebezpečné</label>
+            </div>
+            <div class="notice" id="danger" role="alert" hidden>Pokud hrozí bezprostřední nebezpečí, volejte prosím <strong>112</strong>. Podnět sem pošlete i tak, ale náš web není pohotovostní služba.</div>
+          </fieldset>
+
+          <div class="field">
+            <label for="email">Váš e-mail</label>
+            <p class="hint" id="email-hint">Jen pro případ, že bychom se potřebovali doptat na podrobnosti. Nikde ho nezveřejníme.</p>
+            <input type="email" id="email" name="email" maxlength="120" autocomplete="email" aria-describedby="email-hint email-err">
+            <p class="error" id="email-err"></p>
+          </div>
+
+          <div class="field">
+            <label for="jmeno">Jméno</label>
+            <p class="hint" id="jmeno-hint">Nepovinné.</p>
+            <input type="text" id="jmeno" name="jmeno" maxlength="80" autocomplete="name" aria-describedby="jmeno-hint">
+          </div>
+
+          <div class="field" id="souhlas-field" hidden>
+            <div class="check">
+              <input type="checkbox" id="souhlas" name="souhlas" aria-describedby="souhlas-err">
+              <label for="souhlas">Souhlasím se zpracováním e-mailu a jména podle <a href="ochrana-udaju.html" target="_blank">zásad ochrany osobních údajů</a>. <span class="req">*</span></label>
+            </div>
+            <p class="error" id="souhlas-err"></p>
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="web">Nevyplňujte</label>
+            <input type="text" id="web" name="web" tabindex="-1" autocomplete="off">
+          </div>
+
+          <p class="error" id="send-err" role="alert"></p>
+          <div><button type="submit" class="btn" id="send">Odeslat podnět</button></div>
+        </form>
+      </div>
+
+      <div id="thanks-view" class="box thanks" hidden tabindex="-1">
+        <h1 style="color:var(--blue)">Děkujeme, podnět jsme přijali.</h1>
+        <p>Váš podnět má číslo</p>
+        <p class="id" id="podnet-id"></p>
+        <p>Přečteme si ho a zařadíme do přehledu.</p>
+        <div class="actions">
+          <a class="btn" href="podnet.html">Poslat další podnět</a>
+          <a class="btn btn-ghost" href="index.html">Zpět na úvod</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>Oči Nebušic</strong> – nezávislá občanská iniciativa. Nejsme oficiální web Úřadu MČ Praha-Nebušice.</p>
+      <p>Kontakt: <a data-cfg="email" href="#">[E-MAIL]</a> · <a href="ochrana-udaju.html">Zásady ochrany osobních údajů</a> · <a href="jak-to-funguje.html">Jak to funguje</a></p>
+    </div>
+  </footer>
+  <script src="assets/config.js"></script>
+  <script src="assets/site.js"></script>
+  <script src="assets/vendor/leaflet.js"></script>
+  <script src="assets/form.js"></script>
+</body>
+</html>
